@@ -13,7 +13,9 @@ void Player::Init()
     hp = AddComponent<HPComponent>();
 
     // 最大速度5、加速度0.2
-    move = AddComponent<MoveComponent>(&m_Position,5.0f,0.2f);
+    move = AddComponent<MoveComponent>(5.0f, 0.2f);
+
+
 }
 
 void Player::Update()

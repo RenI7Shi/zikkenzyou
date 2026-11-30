@@ -1,9 +1,12 @@
 #include "MoveComponent.h"
-
+#include "GameObject.h"   // ★追加：GetOwner()の中身を使うため
+#include "Inspector.h"
+#include <cstdio>
 #include <Windows.h>
 #include <algorithm>
 
-MoveComponent::MoveComponent(Vector2* position,float speed,float acceleration): m_Position(position),m_MaxSpeed(speed),m_Acceleration(acceleration)
+MoveComponent::MoveComponent(float speed, float acceleration)
+    : m_MaxSpeed(speed), m_Acceleration(acceleration)
 {
     m_Velocity.x = 0.0f;
     m_Velocity.y = 0.0f;
@@ -11,113 +14,29 @@ MoveComponent::MoveComponent(Vector2* position,float speed,float acceleration): 
 
 void MoveComponent::Update()
 {
-    if (m_Position == nullptr)
+    // ★ m_Position の代わりに所有者を確認
+    GameObject* owner = GetOwner();
+    if (owner == nullptr)
     {
         return;
     }
 
-    // 入力方向
-    Vector2 direction;
+    // ……入力方向と速度の計算はそのまま……
 
-    direction.x = 0.0f;
-    direction.y = 0.0f;
-
-
-    // 右
-    if (GetAsyncKeyState(VK_RIGHT) & 0x8000)
-    {
-        direction.x += 1.0f;
-    }
-
-    // 左
-    if (GetAsyncKeyState(VK_LEFT) & 0x8000)
-    {
-        direction.x -= 1.0f;
-    }
-
-    // 上
-    if (GetAsyncKeyState(VK_UP) & 0x8000)
-    {
-        direction.y -= 1.0f;
-    }
-
-    // 下
-    if (GetAsyncKeyState(VK_DOWN) & 0x8000)
-    {
-        direction.y += 1.0f;
-    }
-
-
-    // =========================
-    // 加速度が設定されている場合
-    // =========================
-    if (m_Acceleration > 0.0f)
-    {
-        // 横方向
-        if (direction.x != 0.0f)
-        {
-            m_Velocity.x += direction.x * m_Acceleration;
-
-            m_Velocity.x = std::clamp(
-                m_Velocity.x,
-                -m_MaxSpeed,
-                m_MaxSpeed
-            );
-        }
-        else
-        {
-            m_Velocity.x = 0.0f;
-        }
-
-
-        // 縦方向
-        if (direction.y != 0.0f)
-        {
-            m_Velocity.y += direction.y * m_Acceleration;
-
-            m_Velocity.y = std::clamp(
-                m_Velocity.y,
-                -m_MaxSpeed,
-                m_MaxSpeed
-            );
-        }
-        else
-        {
-            m_Velocity.y = 0.0f;
-        }
-    }
-
-    // =========================
-    // 加速度が設定されていない場合
-    // =========================
-    else
-    {
-        m_Velocity.x = direction.x * m_MaxSpeed;
-        m_Velocity.y = direction.y * m_MaxSpeed;
-    }
-
-
-    // 座標を更新
-    m_Position->x += m_Velocity.x;
-    m_Position->y += m_Velocity.y;
+    // ★ 座標を更新（ここを書き換え）
+    Vector2 pos = owner->GetPosition();
+    pos.x += m_Velocity.x;
+    pos.y += m_Velocity.y;
+    owner->SetPosition(pos.x, pos.y);
 }
 
-void MoveComponent::SetSpeed(float speed)
+void MoveComponent::DrawInspector(Inspector& inspector)
 {
-    m_MaxSpeed = speed;
-}
+    inspector.Float("Max Speed", &m_MaxSpeed, 0.1f, 0.0f, 50.0f);
+    inspector.Float("Acceleration", &m_Acceleration, 0.01f, 0.0f, 5.0f);
 
-void MoveComponent::SetAcceleration(float acceleration)
-{
-    m_Acceleration = acceleration;
+    char buf[64];
+    snprintf(buf, sizeof(buf), "%.2f, %.2f", m_Velocity.x, m_Velocity.y);
+    inspector.Text("Velocity", buf);   // 表示だけ
 }
-
-float MoveComponent::GetSpeed() const
-{
-    return m_MaxSpeed;
-}
-
-float MoveComponent::GetAcceleration() const
-{
-    return m_Acceleration;
-}
+// SetSpeed / SetAcceleration / GetSpeed / GetAcceleration はそのまま

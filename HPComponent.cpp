@@ -1,4 +1,5 @@
 #include "HPComponent.h"
+#include "Inspector.h"
 
 
 HPComponent::HPComponent(int hp)
@@ -14,4 +15,8 @@ void HPComponent::Damage(int damage)
 int HPComponent::GetHP()
 {
     return m_HP;
+}
+void HPComponent::DrawInspector(Inspector & inspector)
+{
+    inspector.Int("HP", &m_HP, 1, 0, 9999);
 }

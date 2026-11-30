@@ -4,7 +4,9 @@
 #include <utility>
 #include "Vector.h"
 #include "Component.h"
+#include <string>
 
+class Inspector;
 class GameObject
 {
 private:
@@ -13,7 +15,7 @@ private:
 protected:
 
 	Vector2 m_Position;
-
+	std::string m_Name = "GameObject";
 public:
 
 	GameObject();
@@ -30,6 +32,9 @@ public:
 	float GetX() const;
 	float GetY() const;
 
+
+	const std::string& GetName() const { return m_Name; }
+	virtual void DrawInspector(Inspector& inspector);
 	// コンポーネントを追加
 	// Args&&... argsは可変長テンプレート引数(引数の型をいくつでも受け取れる)
 	// この...をパラメータパックと呼びます。

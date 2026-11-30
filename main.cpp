@@ -1,39 +1,30 @@
 #include <Windows.h>
 #include "Player.h"
+#include "Inspector.h"   // ★追加
 
 int main()
 {
     Player player;
-
-    // =====================
-    // 初期化
-    // =====================
     player.Init();
 
+    Inspector inspector;   // ★追加
 
-    // =====================
-    // ゲームループ
-    // =====================
     bool gameLoop = true;
-
     while (gameLoop)
     {
-        // 更新
         player.Update();
 
+        // ★インスペクター
+        inspector.Begin();
+        player.DrawInspector(inspector);
+        inspector.End();
 
-
-        // 仮：終了条件
-        // ESCキーなどでfalseにする
         if (GetAsyncKeyState(VK_ESCAPE) & 0x8000)
         {
             gameLoop = false;
         }
+
+        Sleep(16);   // ★約60FPS。これがないと一瞬で値が飛ぶ
     }
-
-
-    // Playerがスコープを抜けると
-    // デストラクタが呼ばれる
-
     return 0;
 }
