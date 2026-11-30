@@ -1,15 +1,23 @@
-#pragma once
+﻿#pragma once
 
 class GameObject;
-class Inspector;   // ★追加（前方宣言）
+class Inspector;   // 前方宣言（DrawInspectorの引数で使うため）
 
 class Component
 {
-    // ...今のまま...
-protected:
-GameObject* GetOwner() { return m_Owner; }public:
-
 public:
+    virtual ~Component() = default;
+
+    // 持ち主のGameObjectを設定する（GameObject側でAddComponentするときに呼ぶ）
+    void SetOwner(GameObject* owner) { m_Owner = owner; }
+
     virtual const char* GetName() const { return "Component"; }
-    virtual void DrawInspector(Inspector& inspector) {}   // ★引数を追加
+    virtual void DrawInspector(Inspector& inspector) {}
+
+protected:
+    // 派生クラス（MoveComponentなど）から持ち主を取得する
+    GameObject* GetOwner() { return m_Owner; }
+
+private:
+    GameObject* m_Owner = nullptr;   // このComponentを持っているGameObject
 };
